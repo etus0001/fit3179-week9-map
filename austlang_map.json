@@ -1,0 +1,67 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 900,
+  "height": 650,
+  "padding": {"top": 5, "right": 5, "bottom": 40, "left": 5},
+  "title": { 
+    "text": "AustLang: Indigenous Languages in Australia by Status", 
+    "anchor": "start" 
+  },
+
+  "projection": { 
+    "type": "mercator", 
+    "center": [134, -26], 
+    "scale": 1050 
+  },
+
+  "layer": [
+    {
+      "data": { "url": "australia-states.geojson", "format": { "type": "json", "property": "features" } },
+      "transform": [{ "filter": "datum.properties && datum.properties.STE_CODE21 !== 'Z'" }],
+      "mark": {
+        "type": "geoshape",
+        "fill": "#E7F1F7",
+        "stroke": "#90A4AE",
+        "strokeWidth": 1
+      }
+    },
+    {
+      "data": { "url": "austlang_cleaned.csv", "format": { "type": "csv" } },
+      "transform": [
+        { "calculate": "toNumber(datum.lat)", "as": "lat_n" },
+        { "calculate": "toNumber(datum.lon)", "as": "lon_n" },
+        { "filter": "isValid(datum.lat_n) && isValid(datum.lon_n)" }
+      ],
+      "mark": { "type": "circle", "opacity": 0.9, "stroke": "#ffffff", "strokeWidth": 0.4 },
+      "encoding": {
+        "longitude": { "field": "lon_n", "type": "quantitative" },
+        "latitude":  { "field": "lat_n", "type": "quantitative" },
+        "size":      { "value": 52 },
+        "color": {
+          "field": "status", "type": "nominal", "title": "Status",
+          "scale": { 
+            "domain": ["Confirmed","Potential","Unconfirmed"],
+            "range":  ["#2b83ba","#fdae61","#d7191c"] 
+          }
+        },
+        "tooltip": [
+          { "field": "language_name", "type": "nominal", "title": "Language" },
+          { "field": "status", "type": "nominal" }
+        ]
+      }
+    },
+    {
+      "data": { "url": "australia-states.geojson", "format": { "type": "json", "property": "features" } },
+      "transform": [{ "filter": "datum.properties && datum.properties.STE_CODE21 !== 'Z'" }],
+      "mark": {
+        "type": "geoshape",
+        "filled": false,
+        "stroke": "#455A64",
+        "strokeWidth": 2,
+        "opacity": 0.9,
+        "strokeJoin": "round",
+        "strokeMiterLimit": 2
+      }
+    }
+  ]
+}
